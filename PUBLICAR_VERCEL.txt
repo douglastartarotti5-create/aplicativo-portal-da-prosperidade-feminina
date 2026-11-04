@@ -1,0 +1,29 @@
+PUBLICAR NA VERCEL
+
+Este pacote contém a versão mais recente do app desta conversa, com PWA.
+
+OPÇÃO 1 — GITHUB + VERCEL
+1. Extraia o ZIP no computador.
+2. Em seu repositório GitHub, coloque TODOS os arquivos desta pasta na raiz: index.html, sw.js, manifest.webmanifest, vercel.json e a pasta icons. Substitua o index.html antigo pela versão deste pacote. Faça commit.
+3. Acesse https://vercel.com e entre na sua conta.
+4. Selecione Add New → Project e importe o repositório.
+5. Framework Preset: Other. Root Directory: a pasta dos arquivos (raiz, se seguiu acima). Não configure comando de build. Output Directory: . (ponto). A configuração vercel.json já declara esses valores.
+6. Clique Deploy. Use o endereço HTTPS gerado pela Vercel para acessar e instalar.
+
+OPÇÃO 2 — TERMINAL
+Com Node.js instalado, abra esta pasta no terminal e execute:
+npx vercel --prod
+Entre na sua conta quando solicitado e crie ou selecione o projeto. Não é necessário npm install para o aplicativo.
+
+INSTALAÇÃO NO CELULAR
+Android: abra o link de produção no Chrome e escolha Instalar aplicativo ou Adicionar à tela inicial no menu.
+iPhone/iPad: abra no Safari → Compartilhar → Adicionar à Tela de Início → Adicionar.
+Abra o app pelo ícone para usá-lo sem a barra de endereço.
+
+FUNCIONAMENTO
+Depois de um primeiro acesso online bem-sucedido e da preparação do cache, a estrutura do app pode abrir offline. Áudios, vídeos e links externos continuam exigindo internet.
+As respostas são locais ao navegador/aparelho e ao domínio: não são sincronizadas, nem migram automaticamente do arquivo HTML ou de um domínio antigo. Use um endereço de produção estável; evite preencher respostas importantes em URLs temporárias de preview. Limpar dados do navegador remove os registros locais.
+A Comunidade atual guarda publicações localmente e não compartilha posts entre pessoas. Para isso, será necessário um serviço de banco de dados e autenticação.
+Ao atualizar a publicação, feche todas as janelas do app e reabra para ativar uma nova versão do cache. O nome do cache deve mudar quando o conteúdo publicado mudar.
+
+Este pacote foi preparado e validado localmente. A publicação na conta Vercel e os testes no endereço público ainda devem ser feitos.
