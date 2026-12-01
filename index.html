@@ -184,6 +184,7 @@ const INTRODUCOES_ORACAO_POR_DIA = {
 
 <script id="inicio-primeira-tela-v2">
 function voltarTelaInicial() {
+  document.querySelectorAll('#meditacoesLista video').forEach(video => video.pause());
   try { if (typeof saveFields === 'function') saveFields(); } catch (e) {}
   if (typeof window.closeJourneyCommunity === 'function') window.closeJourneyCommunity();
   document.body.classList.remove('menu-programas-inicial','menu-fases-inicial',
@@ -1697,7 +1698,11 @@ body.menu-principal-novo #financeiroPlaceholder{
   text-align:right;
 }
 
-/* Telas provisórias de ProsperaFlix e Bônus */
+#meditacoesTitulo{margin:16px 0 8px;color:var(--gold)}
+#meditacoesLista{display:grid;gap:20px}
+#meditacoesLista h4{margin:0 0 8px}
+
+/* Telas de ProsperaFlix e Bônus */
 .tela-extra-principal{
   display:none;
   padding:4px 0 105px;
@@ -1969,7 +1974,11 @@ body.comunidade-aberta::-webkit-scrollbar {
   <button class="extra-voltar" data-voltar-principal type="button">‹ Voltar ao menu principal</button>
   <div class="extra-card">
     <h2>Bônus</h2>
-    <p>Área preparada para receber os conteúdos extras da Jornada.</p>
+    <section aria-labelledby="meditacoesTitulo">
+      <h3 id="meditacoesTitulo">Meditações</h3>
+      <p id="meditacoesStatus" role="status">Carregando meditações…</p>
+      <div id="meditacoesLista"></div>
+    </section>
   </div>
 </section>
 
@@ -4409,9 +4418,51 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
     window.scrollTo(0,0);
   }
 
+  let carregandoMeditacoes = false;
+  let meditacoesCarregadas = false;
+
+  async function carregarMeditacoes(){
+    if(carregandoMeditacoes || meditacoesCarregadas) return;
+    const status = document.getElementById('meditacoesStatus');
+    const lista = document.getElementById('meditacoesLista');
+    carregandoMeditacoes = true;
+    status.textContent = 'Carregando meditações…';
+
+    try {
+      const resposta = await fetch('/meditacoes.json');
+      if(!resposta.ok) throw new Error('Meditações indisponíveis');
+      const meditacoes = await resposta.json();
+      const itens = meditacoes.map(({titulo, videoUrl}) => {
+        const item = document.createElement('article');
+        const heading = document.createElement('h4');
+        heading.textContent = titulo;
+        const quadro = document.createElement('div');
+        quadro.className = 'video';
+        const video = document.createElement('video');
+        video.src = videoUrl;
+        video.title = titulo;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        quadro.append(video);
+        item.append(heading, quadro);
+        return item;
+      });
+      lista.replaceChildren(...itens);
+      status.textContent = itens.length ? '' : 'As meditações aparecerão aqui assim que forem adicionadas.';
+      status.hidden = itens.length > 0;
+      meditacoesCarregadas = true;
+    } catch(error) {
+      status.textContent = 'Não foi possível carregar as meditações. Volte à área de Bônus para tentar novamente.';
+    } finally {
+      carregandoMeditacoes = false;
+    }
+  }
+
   function bonus(){
     limpar();
     document.body.classList.add('tela-bonus');
+    carregarMeditacoes();
     window.scrollTo(0,0);
   }
 
