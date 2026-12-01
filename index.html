@@ -184,7 +184,7 @@ const INTRODUCOES_ORACAO_POR_DIA = {
 
 <script id="inicio-primeira-tela-v2">
 function voltarTelaInicial() {
-  document.querySelectorAll('#meditacoesLista video').forEach(video => video.pause());
+  document.getElementById('meditacaoVideo').pause();
   try { if (typeof saveFields === 'function') saveFields(); } catch (e) {}
   if (typeof window.closeJourneyCommunity === 'function') window.closeJourneyCommunity();
   document.body.classList.remove('menu-programas-inicial','menu-fases-inicial',
@@ -1544,13 +1544,8 @@ body.menu-principal-novo #financeiroPlaceholder{
 }
 
 #meditacoesBonus{margin-top:16px}
-#meditacoesBonus summary{cursor:pointer;list-style:none}
-#meditacoesBonus summary::-webkit-details-marker{display:none}
-#meditacoesBonus details[open]>summary .principal-seta,
-#meditacoesBonus[open]>summary .principal-seta{transform:rotate(90deg)}
-#meditacoesConteudo{padding:12px 0 0}
-#menuFases .fase-numero{letter-spacing:normal;text-transform:none;margin-bottom:0}
-#menuFases .fase-seta{margin-left:0}
+#telaBonus h2{margin:12px 0;color:#f6f1e8}
+#meditacaoDescricao{margin:0 0 12px;color:var(--muted)}
 #meditacoesLista{display:grid;gap:20px}
 .meditacao-conteudo{padding:12px 0 0}
 .meditacao-conteudo p{margin:0 0 12px;color:var(--muted)}
@@ -1824,9 +1819,9 @@ body.comunidade-aberta::-webkit-scrollbar {
 <section id="telaProsperaFlix" class="tela-extra-principal"><div id="prosperaFlixNative"></div></section>
 
 <section id="telaBonus" class="tela-extra-principal">
-  <button class="extra-voltar" data-voltar-principal type="button">‹ Voltar ao menu principal</button>
-  <details id="meditacoesBonus">
-    <summary class="principal-item">
+  <div id="bonusMenu">
+    <button class="extra-voltar" data-voltar-principal type="button">‹ Voltar ao menu principal</button>
+    <button id="meditacoesBonus" class="principal-item" type="button">
       <span class="principal-icone">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="5" r="2"/>
@@ -1835,12 +1830,22 @@ body.comunidade-aberta::-webkit-scrollbar {
       </span>
       <span class="principal-titulo">Meditações</span>
       <span class="principal-seta" aria-hidden="true">›</span>
-    </summary>
-    <div id="meditacoesConteudo">
-      <p id="meditacoesStatus" role="status">Carregando meditações…</p>
-      <div id="meditacoesLista"></div>
+    </button>
+  </div>
+  <div id="meditacoesMenu" hidden>
+    <button id="voltarBonus" class="extra-voltar" type="button">‹ Voltar para Bônus</button>
+    <h2 id="meditacoesTitulo" tabindex="-1">Meditações</h2>
+    <p id="meditacoesStatus" role="status">Carregando meditações…</p>
+    <div id="meditacoesLista"></div>
+  </div>
+  <div id="meditacaoTela" hidden>
+    <button id="voltarMeditacoes" class="extra-voltar" type="button">‹ Voltar para Meditações</button>
+    <h2 id="meditacaoTitulo" tabindex="-1"></h2>
+    <p id="meditacaoDescricao"></p>
+    <div class="video">
+      <video id="meditacaoVideo" controls playsinline preload="none"></video>
     </div>
-  </details>
+  </div>
 </section>
 
 <section id="menuProgramas" aria-label="Áreas da Jornada">
@@ -4293,31 +4298,13 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
       const resposta = await fetch('/meditacoes.json');
       if(!resposta.ok) throw new Error('Meditações indisponíveis');
       const meditacoes = await resposta.json();
-      const modelo = document.querySelector('#meditacoesBonus > summary');
-      const itens = meditacoes.map(({titulo, descricao, videoUrl}) => {
-        const item = document.createElement('details');
-        item.name = 'meditacoes';
+      const modelo = document.getElementById('meditacoesBonus');
+      const itens = meditacoes.map(meditacao => {
         const menu = modelo.cloneNode(true);
-        menu.querySelector('.principal-titulo').textContent = titulo;
-        const conteudo = document.createElement('div');
-        conteudo.className = 'meditacao-conteudo';
-        const texto = document.createElement('p');
-        texto.textContent = descricao;
-        const quadro = document.createElement('div');
-        quadro.className = 'video';
-        const video = document.createElement('video');
-        video.src = videoUrl;
-        video.title = titulo;
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = 'none';
-        quadro.append(video);
-        conteudo.append(texto, quadro);
-        item.append(menu, conteudo);
-        item.addEventListener('toggle', () => {
-          if(!item.open) video.pause();
-        });
-        return item;
+        menu.removeAttribute('id');
+        menu.querySelector('.principal-titulo').textContent = meditacao.titulo;
+        menu.addEventListener('click', () => abrirMeditacao(meditacao, menu));
+        return menu;
       });
       lista.replaceChildren(...itens);
       status.textContent = itens.length ? '' : 'As meditações aparecerão aqui assim que forem adicionadas.';
@@ -4330,10 +4317,31 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
     }
   }
 
+  let ultimoMenuMeditacao;
+  function mostrarTelaBonus(id, foco){
+    document.getElementById('meditacaoVideo').pause();
+    ['bonusMenu','meditacoesMenu','meditacaoTela'].forEach(tela => {
+      document.getElementById(tela).hidden = tela !== id;
+    });
+    if(foco) foco.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+
+  function abrirMeditacao({titulo, descricao, videoUrl}, menu){
+    ultimoMenuMeditacao = menu;
+    const heading = document.getElementById('meditacaoTitulo');
+    const video = document.getElementById('meditacaoVideo');
+    heading.textContent = titulo;
+    document.getElementById('meditacaoDescricao').textContent = descricao;
+    video.title = titulo;
+    if(video.getAttribute('src') !== videoUrl) video.src = videoUrl;
+    mostrarTelaBonus('meditacaoTela', heading);
+  }
+
   function bonus(){
     limpar();
     document.body.classList.add('tela-bonus');
-    window.scrollTo(0,0);
+    mostrarTelaBonus('bonusMenu');
   }
 
   function instalar(){
@@ -4341,9 +4349,15 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
     var p=document.getElementById('abrirProsperaFlixPrincipal');
     var b=document.getElementById('abrirBonusPrincipal');
     const meditacoes = document.getElementById('meditacoesBonus');
-    meditacoes.addEventListener('toggle', () => {
-      if(meditacoes.open) carregarMeditacoes();
-      else meditacoes.querySelectorAll('video').forEach(video => video.pause());
+    meditacoes.addEventListener('click', () => {
+      mostrarTelaBonus('meditacoesMenu', document.getElementById('meditacoesTitulo'));
+      carregarMeditacoes();
+    });
+    document.getElementById('voltarBonus').addEventListener('click', () => {
+      mostrarTelaBonus('bonusMenu', meditacoes);
+    });
+    document.getElementById('voltarMeditacoes').addEventListener('click', () => {
+      mostrarTelaBonus('meditacoesMenu', ultimoMenuMeditacao);
     });
 
     if(j) j.addEventListener('click',jornada);
