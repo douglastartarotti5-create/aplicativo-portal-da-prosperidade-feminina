@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "titulo": "Conexão Aqui e Agora",
+    "descricao": "Uma pausa para voltar ao presente, perceber sua respiração e notar como você chega a este momento.",
+    "videoUrl": "https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/Bonus%20-%20Meditacao%201%20%20Conexao%20Aqui%20e%20Agora/Meditacao%201.mp4"
+  },
+  {
+    "titulo": "O Ensaio da Identidade",
+    "descricao": "Um convite para imaginar a mulher que você deseja se tornar e perceber como ela se posiciona e faz escolhas no dia a dia.",
+    "videoUrl": "https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/Bonus-%20meditacao%202%20%20o%20ensaio%20da%20identidade/meditacao%202.mp4"
+  },
+  {
+    "titulo": "Oração do Merecimento",
+    "descricao": "Um momento de oração para apresentar a Deus o que você deseja receber e refletir sobre o seu valor.",
+    "videoUrl": "https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/Bonus%20-%20meditacao%203%20oracao%20do%20merecimento%20LH/Meditacao%203.mp4"
+  },
+  {
+    "titulo": "Conexão do Amor",
+    "descricao": "Uma meditação para se conectar com o amor que deseja viver e reconhecer como quer se sentir em uma relação.",
+    "videoUrl": "https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/Bonus%20-%20Meditacao%204%20Conexao%20do%20amor/meditacao%204.mp4"
+  }
+]

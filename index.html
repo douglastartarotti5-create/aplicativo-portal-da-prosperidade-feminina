@@ -1546,12 +1546,14 @@ body.menu-principal-novo #financeiroPlaceholder{
 #meditacoesBonus{margin-top:16px}
 #meditacoesBonus summary{cursor:pointer;list-style:none}
 #meditacoesBonus summary::-webkit-details-marker{display:none}
-#meditacoesBonus[open] .principal-seta{transform:rotate(90deg)}
+#meditacoesBonus details[open]>summary .principal-seta,
+#meditacoesBonus[open]>summary .principal-seta{transform:rotate(90deg)}
 #meditacoesConteudo{padding:12px 0 0}
 #menuFases .fase-numero{letter-spacing:normal;text-transform:none;margin-bottom:0}
 #menuFases .fase-seta{margin-left:0}
 #meditacoesLista{display:grid;gap:20px}
-#meditacoesLista h4{margin:0 0 8px}
+.meditacao-conteudo{padding:12px 0 0}
+.meditacao-conteudo p{margin:0 0 12px;color:var(--muted)}
 
 /* Telas de ProsperaFlix e Bônus */
 .tela-extra-principal{
@@ -4291,10 +4293,16 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
       const resposta = await fetch('/meditacoes.json');
       if(!resposta.ok) throw new Error('Meditações indisponíveis');
       const meditacoes = await resposta.json();
-      const itens = meditacoes.map(({titulo, videoUrl}) => {
-        const item = document.createElement('article');
-        const heading = document.createElement('h4');
-        heading.textContent = titulo;
+      const modelo = document.querySelector('#meditacoesBonus > summary');
+      const itens = meditacoes.map(({titulo, descricao, videoUrl}) => {
+        const item = document.createElement('details');
+        item.name = 'meditacoes';
+        const menu = modelo.cloneNode(true);
+        menu.querySelector('.principal-titulo').textContent = titulo;
+        const conteudo = document.createElement('div');
+        conteudo.className = 'meditacao-conteudo';
+        const texto = document.createElement('p');
+        texto.textContent = descricao;
         const quadro = document.createElement('div');
         quadro.className = 'video';
         const video = document.createElement('video');
@@ -4304,7 +4312,11 @@ body.fase-selecionada:not(.vendo-etapa) #voltarMenuFases{display:inline-flex!imp
         video.playsInline = true;
         video.preload = 'none';
         quadro.append(video);
-        item.append(heading, quadro);
+        conteudo.append(texto, quadro);
+        item.append(menu, conteudo);
+        item.addEventListener('toggle', () => {
+          if(!item.open) video.pause();
+        });
         return item;
       });
       lista.replaceChildren(...itens);
