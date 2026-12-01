@@ -3177,6 +3177,22 @@ Object.entries(AUDIOS_ORACOES).forEach(([chave, audioUrl]) => {
 
 /* ========================================================= */
 
+const VIDEOS_SOMATICOS_FASE_1 = {
+  '1-1': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/FASE1/fASE%201.mp4',
+  '1-2': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/dia%202%20fase%201%20pratica%20somatica/video%202.mp4',
+  '1-3': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%203%20Pratica%20somatica%20fase%201/video%203.mp4',
+  '1-4': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%204%20Pratica%20somatica%20fase%201/video%204.mp4',
+  '1-5': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%205%20Pratica%20somatica%20fase%201/video%205.mp4',
+  '1-6': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%206%20Pratica%20somatica%20fase%201/video%206.mp4',
+  '1-7': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%207%20Pratica%20somatica%20fase%201/video%207.mp4',
+  '1-8': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%208%20Pratica%20somatica%20fase%201/video%208.mp4',
+  '1-9': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%209%20Pratica%20somatica%20fase%201/video%209.mp4',
+  '1-10': 'https://qdtbqgrloslzanrhfbfn.supabase.co/storage/v1/object/public/video%2010%20Pratica%20somatica%20fase%201/video%2010.mp4'
+};
+Object.entries(VIDEOS_SOMATICOS_FASE_1).forEach(([chave, videoUrl]) => {
+  CONTEUDO_POR_DIA[chave].videoUrl = videoUrl;
+});
+
 const DAYS_PER_PHASE = 10;
 const AI_FUNCTION_URL = 'https://qdtbqgrloslzanrhfbfn.supabase.co/functions/v1/aprofundar-resposta';
 let currentPhase = 1; // atividade atual (1 a 7; aprofundamento no dia final)
