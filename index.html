@@ -136,10 +136,10 @@ const TRECHOS_DIARIOS_ETAPA_06 = {
     "Nesse salmo, Davi celebra as obras de Deus e fala de uma geração que compartilha com a seguinte aquilo que conhece da sua grandeza e bondade. Esse testemunho permite que outras pessoas conheçam o que Deus fez, e nos convida a pensar na influência que desejamos deixar. Quando a gente reconhece um padrão que machuca e aprende a agir de outra maneira, oferece a quem vem depois a chance de receber uma nova referência: uma criança pode aprender que é possível conversar sem humilhar, discordar sem deixar de amar e reconhecer um erro sem perder seu valor. Essa nova semente pode continuar dando frutos mesmo quando você já não estiver aqui. E isso também acontece além da nossa casa: no conhecimento que compartilhamos, no trabalho que realizamos e na maneira como tratamos e abençoamos outras pessoas. Nem sempre vamos conhecer o alcance do bem que fazemos; alguém pode levar adiante o que recebeu de nós e alcançar vidas que nunca encontraremos. Que influência você deseja construir? O que cultivamos hoje pode atravessar gerações, deixando amor, fé e possibilidades onde antes havia dor."
   ]
 };
-function renderTrechosDiariosEtapa06(chave) {
+function renderTrechosDiariosEtapa06(chave, trechos = TRECHOS_DIARIOS_ETAPA_06[chave]) {
   const container=document.getElementById('gratidaoTrechosDiarios');
   container.replaceChildren();
-  TRECHOS_DIARIOS_ETAPA_06[chave].forEach(function(texto) {
+  trechos.forEach(function(texto) {
     const p=document.createElement('p');
     p.textContent=texto;
     container.appendChild(p);
@@ -2915,6 +2915,20 @@ Object.assign(CONTEUDO_POR_DIA['2-10'], {
   gratidao1Placeholder: 'Sugestão: Se fizer sentido, inclua algo que o dinheiro já tornou possível na sua vida, desde uma necessidade básica atendida até uma experiência que um dia desejou viver.'
 });
 
+const CONTEUDO_AMOR_DIA_20 = {
+  "oracaoTitulo": "Um Lugar para o que Está por Vir",
+  "raizConteudo": "<div class=\"pergunta-bloco\"><strong>O que você continua mantendo na sua vida, mesmo percebendo que já não faz sentido — e o que teme sentir ou perder se deixar isso ir?</strong></div><div class=\"phase-description\"><p>A partir da sua resposta, aprofunde com a IA de Escavação para investigar o que mantém você ligada a isso: o significado que teve, uma expectativa, culpa, medo do vazio ou alguma outra coisa que apareça na sua experiência.</p><p>Pode ser um objeto, um compromisso, uma expectativa ou uma situação. Comece pelo que você consegue reconhecer com sinceridade hoje.</p></div>",
+  "desafioTitulo": "Um Espaço para o Novo",
+  "desafioDescricao": "",
+  "desafioConteudo": "<div class=\"pergunta-bloco\"><p>Hoje, escolha um pequeno espaço para renovar: uma gaveta, uma prateleira, a bolsa ou uma parte do armário.</p><p>Encontre algo que você não usa mais, que já não combina com você ou que continua guardado mesmo sem fazer sentido na sua vida.</p><p>Escolha pelo menos um item para doar, reciclar ou descartar, conforme o estado dele. Dê um destino a esse objeto.</p><p>Depois, observe o espaço que ficou.</p><p>Enquanto faz isso, repita internamente:</p><p><em>“Eu agradeço pelo que já fez parte da minha vida.”</em></p><p><em>“Eu me permito deixar ir o que já não faz sentido para mim.”</em></p><p><em>“Eu abro espaço para o novo que desejo viver.”</em></p><p>Não precisa fazer uma grande arrumação. Hoje, um pequeno espaço é suficiente.</p></div>",
+  "gratidaoTitulo": "Diário de Gratidão",
+  "gratidaoDescricao": "",
+  "gratidaoPergunta": "Antes de encerrar o Dia 20, registre três coisas pelas quais você é grata hoje.",
+  "gratidaoOrientacao": "Se fizer sentido, inclua algo que cumpriu um papel importante na sua vida, algo que deseja continuar cuidando ou a possibilidade de fazer novas escolhas.",
+  "gratidao1Placeholder": "Hoje eu sou grata por...",
+  "gratidaoTrechos": []
+};
+
 CONTEUDO_POR_DIA['3-1'] = {
   oracaoTitulo: 'O Meu Lugar No Mundo',
   sensacoesPergunta: 'Quando você permaneceu alguns instantes com os braços completamente abertos, qual foi o primeiro impulso do seu corpo: permanecer, abrir ainda mais ou se recolher? Onde você percebeu esse impulso fisicamente?',
@@ -3188,7 +3202,11 @@ function aplicarConteudoDoDia(){
   introOracao.hidden = currentJourneyPhase !== 1;
 
   const chave = currentJourneyPhase + '-' + currentDay;
-  const conteudo = {...CONTEUDO_PADRAO, ...(CONTEUDO_POR_DIA[chave] || {})};
+  const conteudo = {
+    ...CONTEUDO_PADRAO,
+    ...CONTEUDO_POR_DIA[chave],
+    ...(activeJourneyProgram === 'amor' && chave === '2-10' ? CONTEUDO_AMOR_DIA_20 : {})
+  };
   const texto = (id, valor) => { document.getElementById(id).textContent = valor; };
 
   texto('oracaoTitulo', conteudo.oracaoTitulo);
@@ -3214,7 +3232,7 @@ function aplicarConteudoDoDia(){
   texto('gratidaoTitulo', conteudo.gratidaoTitulo);
   texto('gratidaoDescricao', conteudo.gratidaoDescricao);
   texto('gratidaoPergunta', conteudo.gratidaoPergunta);
-  renderTrechosDiariosEtapa06(chave);
+  renderTrechosDiariosEtapa06(chave, conteudo.gratidaoTrechos);
   const gratidaoOrientacao = document.getElementById('gratidaoOrientacao');
   gratidaoOrientacao.innerHTML = conteudo.gratidaoOrientacao || '';
   gratidaoOrientacao.hidden = !conteudo.gratidaoOrientacao;

@@ -1,4 +1,4 @@
-const CACHE = 'jornada-shell-a9e07d0c7804';
+const CACHE = 'jornada-shell-9821f990bcb1';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/meditacoes.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
