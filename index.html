@@ -1968,6 +1968,7 @@ body.comunidade-aberta::-webkit-scrollbar {
 
   <section class="journey-panel" aria-label="Escolha a fase e o dia">
     <p class="journey-caption" id="journeyHeading">Fase 1 de 2 • Dia 1 de 10</p>
+    <h2 id="journeyDayTitle" hidden>Manifestando o Amor que Eu Desejo Viver</h2>
     <div class="phase-tabs" id="phaseTabs" aria-label="Fases da jornada"></div>
     <div class="day-grid" id="dayGrid" aria-label="Dias da fase"></div>
     <p class="day-status" id="dayStatus" role="status"></p>
@@ -2929,6 +2930,15 @@ const CONTEUDO_AMOR_DIA_20 = {
   "gratidaoTrechos": []
 };
 
+const CONTEUDO_AMOR_DIA_21 = {
+  "oracaoTitulo": "O Amor que Eu Desejo Viver",
+  "raizConteudo": "<div class=\"pergunta-bloco\"><strong>Quando você pensa no amor que deseja viver, o que mais teme que aconteça — e como esse medo costuma influenciar a maneira como você se relaciona?</strong></div><div class=\"phase-description\"><p>A partir da sua resposta, aprofunde com a IA de Escavação para investigar quando esse medo aparece, quais atitudes ele costuma provocar e se essas atitudes aproximam você da relação que deseja construir ou ajudam a repetir experiências que já conhece.</p><p>Se não identificar um medo, comece pelo que costuma dificultar sua aproximação, sua confiança ou sua liberdade de ser quem é dentro de uma relação.</p></div>",
+  "desafioTitulo": "Uma Lembrança, Um Sentir",
+  "desafioConteudo": "<div class=\"pergunta-bloco\"><p>Escolha uma foto, uma música ou um objeto que lembre alguém por quem você sentiu ou sente algo amoroso. Pode ser a pessoa com quem está hoje ou alguém que passou pela sua vida.</p><p>Escolha uma lembrança com a qual se sinta confortável agora.</p><p>Olhe para a foto, escute a música ou segure o objeto por alguns instantes. Depois, registre o que apareceu:</p><ul style=\"padding-inline-start:1.3em\"><li><em>No corpo:</em> frio na barriga, aperto no peito, calor no rosto, respiração diferente.</li><li><em>Nos sentimentos:</em> carinho, tristeza, alegria, nostalgia, saudade.</li><li><em>Nos pensamentos:</em> “Nossa, que saudade”, “Como era bom estar junto”, “Ainda bem que passou”.</li><li><em>Nas reações ou vontades:</em> chorar, sorrir, abraçar, mandar uma mensagem ou guardar o objeto.</li></ul><p>Não precisa aparecer algo em todas essas partes. Apenas registre o que percebeu, sem analisar nem precisar agir sobre a vontade.</p></div>",
+  "gratidaoPergunta": "Antes de encerrar este último dia de rituais, registre três coisas pelas quais você é grata hoje.",
+  "gratidaoOrientacao": "Se fizer sentido, inclua algo que reconheceu sobre si durante o desafio, uma prática que deseja continuar ou um gesto de cuidado que conseguiu oferecer ou receber."
+};
+
 CONTEUDO_POR_DIA['3-1'] = {
   oracaoTitulo: 'O Meu Lugar No Mundo',
   sensacoesPergunta: 'Quando você permaneceu alguns instantes com os braços completamente abertos, qual foi o primeiro impulso do seu corpo: permanecer, abrir ainda mais ou se recolher? Onde você percebeu esse impulso fisicamente?',
@@ -3219,9 +3229,9 @@ function aplicarConteudoDoDia(){
   const conteudo = {
     ...CONTEUDO_PADRAO,
     ...CONTEUDO_POR_DIA[chaveConteudo],
-    ...(activeJourneyProgram === 'amor' && chaveConteudo === '2-10' ? CONTEUDO_AMOR_DIA_20 : {})
+    ...(activeJourneyProgram === 'amor' && chaveConteudo === '2-10' ? CONTEUDO_AMOR_DIA_20 : {}),
+    ...(dia21 ? CONTEUDO_AMOR_DIA_21 : {})
   };
-  if(dia21) conteudo.gratidaoPergunta = conteudo.gratidaoPergunta.replace('Dia 20', 'Dia 21');
   const texto = (id, valor) => { document.getElementById(id).textContent = valor; };
 
   texto('oracaoTitulo', conteudo.oracaoTitulo);
@@ -3304,6 +3314,7 @@ function renderJourneyNav(){
   const phaseCount = journeyPhaseCount();
   const phaseDays = journeyDayCount(currentJourneyPhase);
   const hasDeep = hasJourneyDeepening();
+  document.getElementById('journeyDayTitle').hidden = activeJourneyProgram !== 'amor' || currentJourneyPhase !== 2 || currentDay !== 11;
   document.querySelector('[data-fase-menu="3"]').hidden = phaseCount < 3;
   document.getElementById('journeyIntro').textContent = 'São ' + journeyTotalDays() + ' dias em ' + phaseCount + ' fases. A cada dia, percorra as 6 atividades e registre suas respostas.';
   document.getElementById('deepNav').hidden = !hasDeep;
