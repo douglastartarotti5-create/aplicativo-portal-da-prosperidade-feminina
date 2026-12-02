@@ -371,8 +371,6 @@ button,input,textarea{font:inherit}
 .day-button{font-size:12px;position:relative;padding:4px 2px}
 .day-button.completed:not(.active){border-color:var(--gold);color:var(--gold)}
 .day-button.completed:not(.active):after{content:'✓';font-size:10px;margin-left:3px}
-body.journey-day-pending .progress,
-body.journey-day-pending .phase{display:none!important}
 .day-status{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:700px){.journey-panel{padding:15px}.day-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.phase-tab{font-size:12px}}
 
@@ -3092,12 +3090,10 @@ function journeyTotalDays(){
   return Array.from({length:journeyPhaseCount()}, (_, index) => journeyDayCount(index+1))
     .reduce((total, days) => total+days, 0);
 }
-function journeyCertificateDays(){
-  // O Dia 21 ainda está sem conteúdo. O certificado continua disponível para os dias publicados.
-  return journeyTotalDays() - (activeJourneyProgram === 'amor' ? 1 : 0);
-}
-function isPendingJourneyDay(){
-  return activeJourneyProgram === 'amor' && currentJourneyPhase === 2 && currentDay === 11;
+function hasJourneyDeepening(){
+  return currentJourneyPhase === journeyPhaseCount() &&
+    (currentDay === DAYS_PER_PHASE ||
+     (activeJourneyProgram === 'amor' && currentDay === journeyDayCount(currentJourneyPhase)));
 }
 const AI_FUNCTION_URL = 'https://qdtbqgrloslzanrhfbfn.supabase.co/functions/v1/aprofundar-resposta';
 let currentPhase = 1; // atividade atual (1 a 7; aprofundamento no dia final)
@@ -3218,19 +3214,20 @@ function aplicarConteudoDoDia(){
   if(introOracaoAudio.readyState > 0) introOracaoAudio.currentTime = 0;
   introOracao.hidden = currentJourneyPhase !== 1;
 
-  if(isPendingJourneyDay()) return;
-
   const chave = currentJourneyPhase + '-' + currentDay;
+  const dia21 = activeJourneyProgram === 'amor' && chave === '2-11';
+  const chaveConteudo = dia21 ? '2-10' : chave;
   const conteudo = {
     ...CONTEUDO_PADRAO,
-    ...CONTEUDO_POR_DIA[chave],
-    ...(activeJourneyProgram === 'amor' && chave === '2-10' ? CONTEUDO_AMOR_DIA_20 : {})
+    ...CONTEUDO_POR_DIA[chaveConteudo],
+    ...(activeJourneyProgram === 'amor' && chaveConteudo === '2-10' ? CONTEUDO_AMOR_DIA_20 : {})
   };
+  if(dia21) conteudo.gratidaoPergunta = conteudo.gratidaoPergunta.replace('Dia 20', 'Dia 21');
   const texto = (id, valor) => { document.getElementById(id).textContent = valor; };
 
   texto('oracaoTitulo', conteudo.oracaoTitulo);
   texto('oracaoDescricao', conteudo.oracaoDescricao);
-  texto('oracaoIntroducao', INTRODUCOES_ORACAO_POR_DIA[chave]);
+  texto('oracaoIntroducao', INTRODUCOES_ORACAO_POR_DIA[chaveConteudo]);
   texto('somaticaTitulo', conteudo.somaticaTitulo);
   texto('somaticaDescricao', conteudo.somaticaDescricao);
   texto('sensacoesTitulo', conteudo.sensacoesTitulo);
@@ -3251,7 +3248,7 @@ function aplicarConteudoDoDia(){
   texto('gratidaoTitulo', conteudo.gratidaoTitulo);
   texto('gratidaoDescricao', conteudo.gratidaoDescricao);
   texto('gratidaoPergunta', conteudo.gratidaoPergunta);
-  renderTrechosDiariosEtapa06(chave, conteudo.gratidaoTrechos);
+  renderTrechosDiariosEtapa06(chaveConteudo, conteudo.gratidaoTrechos);
   const gratidaoOrientacao = document.getElementById('gratidaoOrientacao');
   gratidaoOrientacao.innerHTML = conteudo.gratidaoOrientacao || '';
   gratidaoOrientacao.hidden = !conteudo.gratidaoOrientacao;
@@ -3293,9 +3290,7 @@ function loadFields(){
 function renderJourneyNav(){
   const phaseCount = journeyPhaseCount();
   const phaseDays = journeyDayCount(currentJourneyPhase);
-  const pending = isPendingJourneyDay();
-  document.body.classList.toggle('journey-day-pending', pending);
-  const hasDeep = currentDay === DAYS_PER_PHASE && currentJourneyPhase === phaseCount;
+  const hasDeep = hasJourneyDeepening();
   document.querySelector('[data-fase-menu="3"]').hidden = phaseCount < 3;
   document.getElementById('journeyIntro').textContent = 'São ' + journeyTotalDays() + ' dias em ' + phaseCount + ' fases. A cada dia, percorra as 6 atividades e registre suas respostas.';
   document.getElementById('deepNav').hidden = !hasDeep;
@@ -3315,11 +3310,11 @@ function renderJourneyNav(){
     return '<button type="button" class="day-button' + (active ? ' active' : '') + (completed ? ' completed' : '') + '" aria-label="Dia ' + day + (completed ? ', concluído' : '') + '" aria-pressed="' + active + '" onclick="selectDay(' + currentJourneyPhase + ',' + day + ')">' + day + '</button>';
   }).join('');
   const done = programStorage.getItem(completedKey(currentJourneyPhase,currentDay)) === 'true';
-  document.getElementById('dayStatus').textContent = pending ? 'Dia 21 • Conteúdo em breve.' : done ? 'Este dia foi concluído. Você pode revisar ou editar suas respostas.' : 'Faça as 6 atividades deste dia e conclua ao final.';
+  document.getElementById('dayStatus').textContent = done ? 'Este dia foi concluído. Você pode revisar ou editar suas respostas.' : 'Faça as 6 atividades deste dia e conclua ao final.';
   const btn = document.getElementById('completeDayButton');
   btn.textContent = done ? '✓ Dia concluído' : 'Concluir dia ✦';
   if(hasDeep) document.getElementById('dayStatus').textContent = 'O aprofundamento amoroso está disponível no ícone ao lado de Gratidão.';
-  btn.disabled = pending || done || gardenDayStageCount(currentJourneyPhase,currentDay) < 6;
+  btn.disabled = done || gardenDayStageCount(currentJourneyPhase,currentDay) < 6;
   renderGarden();
 }
 function selectDay(phase,day){
@@ -3336,15 +3331,9 @@ function selectDay(phase,day){
   goToPhase(1);
 }
 function goToPhase(number){
-  if(isPendingJourneyDay()){
-    document.querySelectorAll('.phase audio, .phase video').forEach(media => media.pause());
-    ocultarRespostaIA();
-    window.scrollTo({top:0,behavior:'smooth'});
-    return;
-  }
   if(number === 7 || number === 8){
     const financial = activeJourneyProgram === 'financeiro';
-    if(currentDay !== 10 || currentJourneyPhase !== journeyPhaseCount()) return;
+    if(!hasJourneyDeepening()) return;
     number = financial ? 8 : 7;
   }
   document.querySelectorAll('.phase audio').forEach(audio => audio.pause());
@@ -3363,7 +3352,6 @@ function goToPhase(number){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function finishDay(){
-  if(isPendingJourneyDay()) return;
   if(gardenDayStageCount(currentJourneyPhase,currentDay)<6){gardenToast('Conclua as seis etapas no seu ritmo para cultivar este dia.');return;}
   if(programStorage.getItem(completedKey(currentJourneyPhase,currentDay))==='true') return;
   saveFields();
@@ -3371,7 +3359,7 @@ function finishDay(){
   programStorage.setItem(completedKey(phase,day),'true');
   const total=gardenTotalDays();
   renderJourneyNav();
-  if(total===journeyCertificateDays()){showGardenCertificate();}
+  if(total===journeyTotalDays()){showGardenCertificate();}
   else if(gardenPhaseDays(phase)===journeyDayCount(phase)){gardenMilestone('Fase concluída', ['','Raízes em construção','Conexões que sustentam','Colhendo meus frutos'][phase],['','🌿','🌳','🍎'][phase]);}
   else if(total===1){gardenMilestone('Primeira semente','Você cultivou seu primeiro dia. Sua jornada já começou.','🌱');}
   else if(gardenPhaseDays(phase)===5){gardenMilestone('Cinco dias cultivados','Você chegou à metade desta fase. Reconheça o caminho que já construiu.','🌿');}
@@ -3414,14 +3402,13 @@ let gardenToastTimer;
 function gardenToast(text){const box=document.getElementById('gardenToast');box.textContent=text;box.hidden=false;clearTimeout(gardenToastTimer);gardenToastTimer=setTimeout(()=>box.hidden=true,4500);}
 function gardenMilestone(title,text,symbol){document.getElementById('gardenMilestoneTitle').textContent=title;document.getElementById('gardenMilestoneText').textContent=text;document.getElementById('gardenMilestoneSymbol').textContent=symbol;document.getElementById('gardenCertificateFields').hidden=true;const dialog=document.getElementById('gardenMilestone');if(!dialog.open)dialog.showModal();}
 function showGardenCertificate(){
-  const totalDays=journeyCertificateDays();
+  const totalDays=journeyTotalDays();
   if(gardenTotalDays()<totalDays)return;
   const growth=journeyPhaseCount()===3 ? 'suas raízes, suas conexões e seus frutos' : 'suas raízes e suas conexões';
   gardenMilestone('Minha jornada floresceu','Você concluiu os '+totalDays+' dias, cultivando '+growth+'.','🌳');
   document.getElementById('gardenCertificateFields').hidden=false;
 }
 function completeGardenStage(n){
-  if(isPendingJourneyDay()) return;
   if(n<1||n>6)return;
   saveFields();
   const already=gardenStageDone(currentJourneyPhase,currentDay,n);
@@ -3432,7 +3419,7 @@ function completeGardenStage(n){
   if(n<6)goToPhase(n+1);
 }
 function completeGardenMovement(n){
-  if(currentJourneyPhase!==2||currentDay!==10||n<1||n>9)return;
+  if(activeJourneyProgram!=='amor'||!hasJourneyDeepening()||n<1||n>9)return;
   saveFields();const key='jornada_garden_amoroso_movimento_'+n,already=programStorage.getItem(key)==='true';programStorage.setItem(key,'true');renderGarden();
   if(!already){if(n===9)gardenMilestone('Meu próximo movimento','Você concluiu os nove movimentos do aprofundamento amoroso. Continue cultivando suas escolhas no amor.','✨');else gardenToast('Movimento concluído. Um novo fruto foi acrescentado à sua árvore. 🍎');}
 }
@@ -3442,7 +3429,7 @@ function renderGarden(){
   const text=(id,value)=>document.getElementById(id).textContent=value;
   text('gardenCount',count+' de '+totalDays+' dias cultivados');text('gardenStages',stageCount+' de 6 etapas concluídas neste dia'+(deep?' • '+deep+'/9 movimentos do aprofundamento':''));
   text('gardenMessage',count===0?'Cada pequeno passo cultiva uma nova direção.':count===totalDays?'Sua árvore floresceu. Continue cultivando seu próximo movimento.':'Sua jornada continua de onde você parou.');
-  document.getElementById('gardenMeterFill').style.width=(count/totalDays*100)+'%';document.getElementById('gardenMeter').setAttribute('aria-valuenow',String(count));document.getElementById('gardenMeter').setAttribute('aria-valuemax',String(totalDays));document.getElementById('gardenCertificate').hidden=count<journeyCertificateDays();
+  document.getElementById('gardenMeterFill').style.width=(count/totalDays*100)+'%';document.getElementById('gardenMeter').setAttribute('aria-valuenow',String(count));document.getElementById('gardenMeter').setAttribute('aria-valuemax',String(totalDays));document.getElementById('gardenCertificate').hidden=count<journeyTotalDays();
   const badges=[['🌱 Primeira semente',count>=1,count>=1?'Conquistada':'Conclua o primeiro dia'],['🌿 Raízes em construção',roots===10,roots+'/10 dias'],['🌳 Conexões que sustentam',leaves===journeyDayCount(2),leaves+'/'+journeyDayCount(2)+' dias'],['🍎 Colhendo meus frutos',fruits===10,fruits+'/10 dias'],['✨ A mulher que escolhe',programStorage.getItem('jornada_garden_amoroso_movimento_9')==='true',deep+'/9 movimentos']];
   if(!hasThirdPhase) badges.splice(3,1);
   document.getElementById('gardenBadges').innerHTML=badges.map(([label,earned,detail])=>'<span class="garden-badge'+(earned?' earned':'')+'">'+(earned?'✓ ':'')+label+'<small>'+detail+'</small></span>').join('');
